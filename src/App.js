@@ -1,23 +1,44 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState, useEffect } from "react";
+import API from "./api";
+import MahasiswaForm from "./components/MahasiswaForm";
+import MahasiswaList from "./components/MahasiswaList";
 
 function App() {
+  const [mahasiswa, setMahasiswa] = useState([]);
+
+  const fetchData = async () => {
+    const res = await API.get("/mahasiswa");
+    setMahasiswa(res.data);
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const addMahasiswa = async (newData) => {
+    await API.post("/mahasiswa", newData);
+    fetchData();
+  };
+
+  const updateMahasiswa = async (id, updatedData) => {
+    await API.put(`/mahasiswa/${id}`, updatedData);
+    fetchData();
+  };
+
+  const deleteMahasiswa = async (id) => {
+    await API.delete(`/mahasiswa/${id}`);
+    fetchData();
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div style={{ padding: "20px" }}>
+      <h1>Aplikasi Daftar Mahasiswa</h1>
+      <MahasiswaForm onSubmit={addMahasiswa} />
+      <MahasiswaList
+        mahasiswa={mahasiswa}
+        onDelete={deleteMahasiswa}
+        onUpdate={updateMahasiswa}
+      />
     </div>
   );
 }
